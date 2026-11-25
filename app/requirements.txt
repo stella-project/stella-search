@@ -2,3 +2,4 @@ flask
 flask-bootstrap
 flask-wtf
 requests
+pyarrow  # only needed when IMAGE_PATH is set

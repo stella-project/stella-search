@@ -1,30 +1,47 @@
 {% extends "base.html" %}
-{% import "bootstrap/wtf.html" as wtf %}
+{% from "_macros.html" import product_image %}
 
-{% block title %}STELLA search{% endblock %}
+{% block title %}{% if search_query %}STELLA search: {{ search_query }}{% else %}STELLA search{% endif %}{% endblock %}
 
 {% block page_content %}
-<div class="mx-auto" style="margin: 0 auto; width: 500px;">
-{{ wtf.quick_form(form) }}
-</div>
 {% if results %}
-    <div style="padding-top: 25px;">
-    <ul class="list-group">
+    <div class="result-bar">
+        {{ results|length }} result{{ '' if results|length == 1 else 's' }} for <span class="query">"{{ search_query }}"</span>
+    </div>
+    <h1 class="result-heading">Results</h1>
+    <div class="result-sub">Open an item to see all details.</div>
+
     {% for result in results %}
-        <a href={{"detail/"+result['id']+"/RANK" }} class="list-group-item list-group-item-action flex-column align-items-start">
-            <div class="d-flex w-100 justify-content-between">
-                <h5 class="mb-1">{{ result['title'] }}</h5>
-                <small class="text-muted">{{ result['type'] }}</small>
+    <div class="result">
+        {% if show_images %}
+        <a class="result-image" href="{{ '/detail/' ~ result.id ~ '/RANK' }}" tabindex="-1" aria-hidden="true">{{ product_image(result) }}</a>
+        {% endif %}
+        <div class="result-body">
+            <a class="result-title" href="{{ '/detail/' ~ result.id ~ '/RANK' }}" title="{{ result.title }}">
+                {%- if result.type %}<span class="badge-type">{{ result.type }}</span>{% endif %}{{ result.title }}</a>
+            {% set meta = [] %}
+            {% if result.brand %}{% set _ = meta.append('by ' ~ result.brand) %}{% endif %}
+            {% if result.source %}{% set _ = meta.append(result.source) %}{% endif %}
+            {% if result.date %}{% set _ = meta.append(result.date) %}{% endif %}
+            {% if meta or result.color %}
+            <div class="result-meta">
+                {{- meta|join(' · ') }}{% if meta and result.color %}<span class="sep">|</span>{% endif %}
+                {%- if result.color %}Color: <b>{{ result.color }}</b>{% endif -%}
             </div>
-            {% if result.snippet %}
-            <p class="mb-1">{{ result.snippet }}</p>
             {% endif %}
-            {% if result.source or result.date %}
-            <small class="text-muted">{{ result.source }}{% if result.source and result.date %} · {% endif %}{{ result.date }}</small>
-            {% endif %}
-        </a>
+            {% if result.snippet %}<p class="result-snippet">{{ result.snippet }}</p>{% endif %}
+        </div>
+    </div>
     {% endfor %}
-    </ul>
+{% elif search_query %}
+    <div class="empty-state">
+        <h2>No results for "{{ search_query }}"</h2>
+        <p>Try checking your spelling or use more general terms.</p>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2>What are you looking for?</h2>
+        <p>Enter a search term above to get started.</p>
     </div>
 {% endif %}
 {% endblock %}

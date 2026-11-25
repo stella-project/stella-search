@@ -1,0 +1,7 @@
+{% macro product_image(item) -%}
+    {%- if item.image -%}
+        <img src="{{ item.image }}" alt="" loading="lazy">
+    {%- else -%}
+        <span class="no-image">No image available</span>
+    {%- endif -%}
+{%- endmacro %}

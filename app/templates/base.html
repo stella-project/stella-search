@@ -1,48 +1,30 @@
 {% extends "bootstrap/base.html" %}
 
-{% block title %}Simple search{% endblock %}
+{% block title %}STELLA search{% endblock %}
 
 {% block head %}
 {{ super() }}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
-    <style type="text/css">
-        .navbar-header img {
-            height: 65px;
-            margin: -10px;
-        }
-        .navbar {
-            color: white;
-            background-color: #201C2D;
-        }
-        .navbar-brand {
-            color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shop.css') }}">
 {% endblock %}
 
 {% block navbar %}
-<div class="navbar navbar-inverse navbar-static-top" role="navigation">
-    <div class="container">
-        <div class="navbar-header">
-            <img class="navbar-brand" src={{ url_for('static', filename = "img/stella-logo.png") }}  alt="logo" max-height="90px">
-            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                <span class="sr-only">Toggle navigation</span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-                <span class="icon-bar"></span>
-            </button>
-            <a class="navbar-brand mx-auto" href="/">STELLA search</a>
-        </div>
-    </div>
-</div>
+<header class="shop-header">
+    <a class="shop-brand" href="/">
+        <img src="{{ url_for('static', filename='img/stella-logo.png') }}" alt="">
+        STELLA search
+    </a>
+    <form class="shop-search" action="/" method="get" role="search">
+        <input type="text" name="query" value="{{ search_query }}" placeholder="Search" aria-label="Search" required>
+        <button type="submit" aria-label="Search"><span class="glyphicon glyphicon-search"></span></button>
+    </form>
+</header>
+<div class="shop-subheader">{% block subheader %}<span class="tagline">A living lab demo powered by STELLA</span>{% endblock %}</div>
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<main class="shop-main">
     {% block page_content %}{% endblock %}
-</div>
-{% endblock %}
-
-{% block scripts %}
-{{ super() }}
+</main>
 {% endblock %}

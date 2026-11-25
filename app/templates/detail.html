@@ -1,42 +1,82 @@
 {% extends "base.html" %}
-{% import "bootstrap/wtf.html" as wtf %}
+{% from "_macros.html" import product_image %}
 
-{% block title %}STELLA search{% endblock %}
+{% block title %}{{ document.title }}{% endblock %}
 
 {% block page_content %}
+{% if last_query %}
+<a class="breadcrumb-back" href="{{ url_for('index', query=last_query) }}">‹ Back to results</a>
+{% endif %}
 
-<div class="well well-sm" style="margin: 10px auto; overflow-wrap: break-word; word-wrap: break-word;">
-    <h2>{{document['title']}}</h2>
-    <p>{{document['text']}}</p>
+<div class="product">
+    {% if show_images %}
+    <div class="product-image">{{ product_image(document) }}</div>
+    {% endif %}
+
+    <div class="product-body">
+        {% if document.type %}<span class="badge-type">{{ document.type }}</span>{% endif %}
+        <h1 class="product-title">{{ document.title }}</h1>
+        {% if document.brand %}<div class="product-brand">Brand: <span class="brand-name">{{ document.brand }}</span></div>{% endif %}
+        {% if document.source or document.date %}
+        <div class="result-meta">{{ document.source }}{% if document.source and document.date %} · {% endif %}{{ document.date }}</div>
+        {% endif %}
+
+        {% if document.color %}
+        <hr>
+        <div class="product-attr"><span class="label-text">Color:</span> <b>{{ document.color }}</b></div>
+        {% endif %}
+
+        {% if document.bullets %}
+        <hr>
+        <h2>About this item</h2>
+        <ul class="bullets">
+            {% for bullet in document.bullets %}<li>{{ bullet }}</li>{% endfor %}
+        </ul>
+        {% elif document.text %}
+        <hr>
+        <div class="description">{{ document.text }}</div>
+        {% endif %}
+
+        {% if document.url %}
+        <hr>
+        <a href="{{ document.url }}" target="_blank" rel="noopener">View original</a>
+        {% endif %}
+    </div>
 </div>
 
 {% if show_recommendations %}
-<div class="well well-sm">
-    <h3 style="text-align:center">Recommendations</h3>
-    <div style="width: 100%; overflow: hidden;">
-        <div style="width: 600px; float: left; padding: 10px;">
-            <h4 style="text-align:center">Documents: </h4>
-            <div style="padding-top: 25px;">
-                <ul class="list-group">
-                    {% for item in similar_items %}
-                    <a class="list-group-item list-group-item-action flex-column align-items-start"
-                        href={{"/detail/"+item['id']+"/REC_PUB" }}>
-                        <div class="d-flex w-100 justify-content-between">
-                            <div>
-                                <ul>
-                                    <li> <b>{{item['title']}}</b> </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </a>
-                    {% else %}
-                    <li class="list-group-item">No recommendations available.</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
+<section class="product-section">
+    <h2>Related items</h2>
+    {% if similar_items %}
+    <div class="related">
+        {% for item in similar_items %}
+        <a class="related-item" href="{{ '/detail/' ~ item.id ~ '/REC_PUB' }}">
+            {% if show_images %}<div class="result-image">{{ product_image(item) }}</div>{% endif %}
+            <span class="title">{{ item.title }}</span>
+        </a>
+        {% endfor %}
     </div>
-</div>
+    {% else %}
+    <p class="result-meta">No recommendations available.</p>
+    {% endif %}
+</section>
 {% endif %}
 
+{% if document.bullets and document.text %}
+<section class="product-section">
+    <h2>Product description</h2>
+    <div class="description">{{ document.text }}</div>
+</section>
+{% endif %}
+
+{% if info %}
+<section class="product-section">
+    <h2>Item details</h2>
+    <table class="info-table">
+        {% for label, value in info %}
+        <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endif %}
 {% endblock %}
