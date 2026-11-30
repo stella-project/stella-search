@@ -11,7 +11,8 @@ from contextlib import closing
 from html.parser import HTMLParser
 
 import requests
-from flask import Flask, Response, abort, render_template, request, session, url_for
+from flask import (Flask, Response, abort, redirect, render_template, request,
+                   session, url_for)
 from flask_bootstrap import Bootstrap
 from flask_wtf import FlaskForm
 from wtforms import StringField, SubmitField
@@ -446,11 +447,34 @@ def current_sid():
 
 
 def remember_sid(header):
-    """Store the session id the STELLA app assigned (or confirmed)."""
+    """Store the session id the STELLA app assigned (or confirmed) and link
+    the logged-in user to it."""
     sid = (header or {}).get("sid")
     if sid:
         session["sid"] = sid
         session["last_seen"] = time.time()
+        link_site_user(sid)
+
+
+def link_site_user(sid):
+    """Tell the STELLA app which site user the session `sid` belongs to.
+    Sent once per (session, user) pair, i.e. right after a session is created
+    or when the user logs in during a running session."""
+    user = session.get("site_user")
+    if not sid or not user or session.get("linked") == [sid, user]:
+        return
+    url = STELLA_APP_API + "sessions/" + str(sid) + "/user"
+    try:
+        resp = requests.post(url, data={"site_user": user})
+    except requests.RequestException as e:
+        logging.error("Linking user %s to session %s failed: %s", user, sid, e)
+        return
+    if resp.status_code not in (200, 201):
+        logging.error("Linking user %s to session %s failed with status code %s: %s",
+                      user, sid, resp.status_code, resp.text)
+        return
+    session["linked"] = [sid, user]
+    logging.info("Linked user %s to session %s", user, sid)
 
 
 def send_feedback(result_type, docid):
@@ -525,7 +549,44 @@ def template_globals():
         "search_query": query or "",
         "last_query": result_lists["RANK"].get("query"),
         "show_images": image_store is not None,
+        "site_user": session.get("site_user"),
     }
+
+
+def _safe_next(target):
+    """Only redirect back to paths on this site."""
+    return target if target and target.startswith("/") and not target.startswith("//") else "/"
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    next_url = _safe_next(request.values.get("next"))
+    error = None
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        if not name:
+            error = "Please enter your name."
+        else:
+            previous = session.get("site_user")
+            if previous and previous != name:
+                # A different person takes over: start a fresh STELLA session
+                # instead of attributing the previous user's session to them.
+                session.pop("sid", None)
+            session["site_user"] = name
+            # Link a session that is already running; new sessions are linked
+            # as soon as the STELLA app creates them (see remember_sid).
+            link_site_user(current_sid())
+            return redirect(next_url)
+    return render_template("login.html", error=error, next_url=next_url)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.pop("site_user", None)
+    session.pop("linked", None)
+    # Interactions after logout belong to a new, anonymous session.
+    session.pop("sid", None)
+    return redirect(_safe_next(request.form.get("next")))
 
 
 @app.route("/image/<string:docid>")

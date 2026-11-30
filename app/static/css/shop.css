@@ -208,3 +208,45 @@ a:hover, a:focus { color: var(--link-hover); text-decoration: underline; }
     .product-image { flex-basis: auto; width: 100%; max-width: 320px; }
 }
 .product-brand .brand-name { color: var(--link); }
+
+/* Account / login */
+.shop-account { margin-left: auto; display: flex; align-items: center; gap: 10px; color: #fff; white-space: nowrap; }
+.shop-account form { margin: 0; }
+.shop-account-link {
+    color: #fff;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    padding: 6px 8px;
+    font-size: 14px;
+}
+.shop-account-link:hover, .shop-account-link:focus { color: #fff; text-decoration: none; border-color: #fff; }
+.login-box {
+    max-width: 350px;
+    margin: 40px auto;
+    padding: 20px 26px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+.login-box h1 { font-size: 28px; margin: 0 0 10px; }
+.login-hint { color: var(--muted); }
+.login-box label { display: block; font-weight: bold; margin: 10px 0 4px; }
+.login-box input[type=text] {
+    width: 100%;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #888c8c;
+    border-radius: 3px;
+}
+.login-box input[type=text]:focus { outline: none; border-color: var(--link); box-shadow: 0 0 0 3px #c8f3fa; }
+.login-error { color: #c40000; margin: 6px 0 0; }
+.login-box button {
+    width: 100%;
+    margin-top: 14px;
+    height: 32px;
+    border: 1px solid #fcd200;
+    border-radius: 8px;
+    background: #ffd814;
+    color: var(--text);
+}
+.login-box button:hover { background: #f7ca00; }

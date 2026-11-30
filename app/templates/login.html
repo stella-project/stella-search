@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Log in · STELLA search{% endblock %}
+
+{% block page_content %}
+<div class="login-box">
+    <h1>Log in</h1>
+    <p class="login-hint">Enter your name. It is sent to STELLA as the user of your search session.</p>
+    <form action="{{ url_for('login') }}" method="post">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <label for="login-name">Name</label>
+        <input id="login-name" type="text" name="name" autocomplete="off" autofocus required>
+        {% if error %}<p class="login-error">{{ error }}</p>{% endif %}
+        <button type="submit">Continue</button>
+    </form>
+</div>
+{% endblock %}

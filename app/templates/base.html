@@ -19,6 +19,17 @@
         <input type="text" name="query" value="{{ search_query }}" placeholder="Search" aria-label="Search" required>
         <button type="submit" aria-label="Search"><span class="glyphicon glyphicon-search"></span></button>
     </form>
+    <div class="shop-account">
+        {% if site_user %}
+        <span class="shop-account-name">Hello, <b>{{ site_user }}</b></span>
+        <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="next" value="{{ request.full_path if request.endpoint != 'login' else '/' }}">
+            <button type="submit" class="shop-account-link">Log out</button>
+        </form>
+        {% elif request.endpoint != 'login' %}
+        <a class="shop-account-link" href="{{ url_for('login', next=request.full_path) }}">Log in</a>
+        {% endif %}
+    </div>
 </header>
 <div class="shop-subheader">{% block subheader %}<span class="tagline">A living lab demo powered by STELLA</span>{% endblock %}</div>
 {% endblock %}
